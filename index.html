@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uyku Analiz</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    width: 95%;
+    max-width: 420px;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    background: #fff;
+}
+
+h1 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 12px;
+    display: block;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    border-radius: 14px;
+    border: 1px solid #e5e5e5;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    border-radius: 18px;
+    border: none;
+    background: #111;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #333;
+}
+
+/* Overlay */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+/* Popup */
+.popup {
+    width: 90%;
+    max-width: 380px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 30px;
+    padding: 30px 25px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {transform: scale(0.9); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+}
+
+.totalSleep {
+    font-size: 34px;
+    font-weight: 700;
+    margin: 15px 0;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.closeBtn {
+    margin-top: 20px;
+    background: #111;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Uyku Analizi</h1>
+
+    <label>Uyuma Saati</label>
+    <input type="time" id="sleepTime">
+
+    <label>Uyanma Saati</label>
+    <input type="time" id="wakeTime">
+
+    <button onclick="analyzeSleep()">Analiz Et</button>
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="popup">
+        <div class="subtitle">Toplam Uyku Süresi</div>
+        <div class="totalSleep" id="totalSleep"></div>
+        <div class="message" id="sleepMessage"></div>
+        <button class="closeBtn" onclick="closePopup()">Kapat</button>
+    </div>
+</div>
+
+<script>
+function analyzeSleep() {
+    const sleepTime = document.getElementById("sleepTime").value;
+    const wakeTime = document.getElementById("wakeTime").value;
+
+    if (!sleepTime || !wakeTime) {
+        alert("Lütfen saatleri girin.");
+        return;
+    }
+
+    let sleep = new Date("1970-01-01T" + sleepTime + ":00");
+    let wake = new Date("1970-01-01T" + wakeTime + ":00");
+
+    if (wake <= sleep) {
+        wake.setDate(wake.getDate() + 1);
+    }
+
+    let diffMs = wake - sleep;
+    let hours = Math.floor(diffMs / (1000 * 60 * 60));
+    let minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    let totalHours = diffMs / (1000 * 60 * 60);
+
+    let message = "";
+
+    if (totalHours < 6) {
+        message = "Uyku süresi düşük. Gün içinde dikkat dağınıklığı ve yorgunluk yaşayabilirsin.";
+    } else if (totalHours >= 6 && totalHours < 7) {
+        message = "Sınırda bir uyku süresi. Daha iyi performans için biraz daha uyku önerilir.";
+    } else if (totalHours >= 7 && totalHours <= 9) {
+        message = "İdeal aralıkta uyudun. Vücudun için dengeli bir süre.";
+    } else {
+        message = "Fazla uyku bazen halsizlik yapabilir. Dengede kalmak önemli.";
+    }
+
+    document.getElementById("totalSleep").innerText = hours + " saat " + minutes + " dk";
+    document.getElementById("sleepMessage").innerText = message;
+
+    document.getElementById("overlay").style.display = "flex";
+}
+
+function closePopup() {
+    document.getElementById("overlay").style.display = "none";
+}
+</script>
+
+</body>
+</html>
